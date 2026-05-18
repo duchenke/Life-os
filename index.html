@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memora - 数字人格继承者</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        :root {
+            --bg-dark: #080c1a;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text-primary: #f0f4ff;
+            --text-secondary: #b8c2e0;
+            --accent: #7c5dfa;
+            --accent-light: #a78bfa;
+            --success: #34d399;
+            --radius: 16px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 80px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            width: 100%;
+        }
+
+        /* 首屏Hero */
+        .hero {
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: clamp(4rem, 10vw, 7rem);
+            font-weight: 700;
+            background: linear-gradient(120deg, #e0c3fc, #8ec5fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+        }
+        .btn-main {
+            padding: 16px 48px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(124, 93, 250, 0.4);
+        }
+        .btn-main:active {
+            transform: translateY(0);
+        }
+
+        /* 通用标题 */
+        .sec-title {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        /* 数据接入模块 */
+        .source-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        .source-item {
+            padding: 20px;
+            text-align: center;
+            border-radius: var(--radius);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .source-item:hover {
+            border-color: var(--accent);
+            background: rgba(124, 93, 250, 0.1);
+        }
+        .progress-wrap {
+            width: 100%;
+            margin: 30px 0;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transition: width 1.5s ease-in-out;
+        }
+        .btn-normal {
+            padding: 12px 32px;
+            border: 1px solid var(--accent);
+            background: transparent;
+            color: var(--accent-light);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
+        }
+        .btn-normal:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        /* 人格校准 */
+        .q-item {
+            margin: 25px 0;
+        }
+        .q-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+        }
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .option {
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .option.active {
+            border-color: var(--accent);
+            background: rgba(124, 93, 250, 0.2);
+        }
+        .tag-box {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            min-height: 40px;
+        }
+        .person-tag {
+            padding: 6px 16px;
+            background: rgba(52, 211, 153, 0.2);
+            border: 1px solid var(--success);
+            border-radius: 30px;
+            color: var(--success);
+        }
+
+        /* 灵魂聊天区 */
+        .chat-box {
+            width: 100%;
+            max-width: 700px;
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            border-radius: var(--radius);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+        }
+        .msg-user, .msg-ai {
+            margin: 15px 0;
+            padding: 14px 20px;
+            border-radius: 18px;
+            max-width: 80%;
+            line-height: 1.7;
+        }
+        .msg-user {
+            margin-left: auto;
+            background: rgba(124, 93, 250, 0.3);
+        }
+        .msg-ai {
+            margin-right: auto;
+            background: rgba(255,255,255,0.1);
+        }
+        .disclaimer {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* 滚动适配 */
+        @media (max-width: 768px) {
+            section {
+                padding: 60px 15px;
+            }
+            .glass-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 星河背景画布 -->
+    <canvas id="starCanvas"></canvas>
+
+    <!-- 首屏Hero区域 -->
+    <section class="hero" id="hero">
+        <h1>Memora</h1>
+        <p>留下你的数字灵魂，让记忆以另一种方式存在</p >
+        <button class="btn-main" onclick="scrollToSec('accessSec')">开始铸造</button>
+    </section>
+
+    <!-- 数据接入模块 -->
+    <section id="accessSec">
+        <h2 class="sec-title">授予记忆访问权限</h2>
+        <div class="glass-card">
+            <div class="source-grid">
+                <div class="source-item" onclick="simConnect('微信')">微信</div>
+                <div class="source-item" onclick="simConnect('微博')">微博</div>
+                <div class="source-item" onclick="simConnect('Notion')">Notion</div>
+                <div class="source-item" onclick="simConnect('本地文件')">本地文件</div>
+            </div>
+            <div class="progress-wrap">
+                <p style="margin-bottom:10px;color:var(--text-secondary)">数据解析进度</p >
+                <div class="progress-bar">
+                    <div class="progress-inner" id="progressBar"></div>
+                </div>
+            </div>
+            <button class="btn-normal" onclick="startAnalyze()">开始分析</button>
+            <div style="text-align:center;margin-top:30px;">
+                <button class="btn-main" onclick="scrollToSec('calibSec')">下一步：人格校准</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 人格校准模块 -->
+    <section id="calibSec">
+        <h2 class="sec-title">校准你的AI人格</h2>
+        <div class="glass-card">
+            <div class="q-item">
+                <p class="q-title">1. 面对冲突时，你通常？</p >
+                <div class="option-group">
+                    <button class="option" data-q="1" data-val="A">A.直接回击</button>
+                    <button class="option" data-q="1" data-val="B">B.回避</button>
+                    <button class="option" data-q="1" data-val="C">C.幽默化解</button>
+                </div>
+            </div>
+            <div class="q-item">
+                <p class="q-title">2. 你更喜欢？</p >
+                <div class="option-group">
+                    <button class="option" data-q="2" data-val="A">A.独处</button>
+                    <button class="option" data-q="2" data-val="B">B.热闹聚会</button>
+                    <button class="option" data-q="2" data-val="C">C.小圈子深交</button>
+                </div>
+            </div>
+            <div class="q-item">
+                <p class="q-title">3. 你希望被后人记住的是？</p >
+                <div class="option-group">
+                    <button class="option" data-q="3" data-val="A">A.成就</button>
+                    <button class="option" data-q="3" data-val="B">B.善良</button>
+                    <button class="option" data-q="3" data-val="C">C.幽默</button>
+                </div>
+            </div>
+            <div class="tag-box" id="tagBox"></div>
+            <div style="text-align:center;margin-top:30px;">
+                <button class="btn-main" onclick="genPersonTag();scrollToSec('echoSec')">完成校准，铸就灵魂分身</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 灵魂回响展示区 -->
+    <section id="echoSec">
+        <h2 class="sec-title">你的AI分身已铸成</h2>
+        <div class="glass-card">
+            <div class="chat-box" id="chatBox">
+                <div class="msg-user">我该选择什么样的职业？</div>
+                <div class="msg-ai" id="aiReply">正在根据你的人格特质生成回答...</div>
+            </div>
+            <p class="disclaimer">*本AI仅为语言模型模拟，不代表真实意志</p >
+        </div>
+    </section>
+
+    <script>
+        // 1. 星河粒子背景
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function resizeCanvas(){
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStar();
+        }
+        function initStar(){
+            stars = [];
+            for(let i=0;i<180;i++){
+                stars.push({
+                    x: Math.random()*canvas.width,
+                    y: Math.random()*canvas.height,
+                    r: Math.random()*1.5+0.3,
+                    speed: Math.random()*0.4+0.1
+                })
+            }
+        }
+        function drawStar(){
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = '#fff';
+            stars.forEach(s=>{
+                ctx.beginPath();
+                ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+                ctx.fill();
+                s.y += s.speed;
+                if(s.y>canvas.height){
+                    s.y=0;
+                    s.x=Math.random()*canvas.width;
+                }
+            })
+            requestAnimationFrame(drawStar);
+        }
+        window.addEventListener('resize',resizeCanvas);
+        resizeCanvas();
+        drawStar();
+
+        // 2. 页面滚动跳转
+        function scrollToSec(id){
+            document.getElementById(id).scrollIntoView({behavior:'smooth'});
+        }
+
+        // 3. 模拟数据源接入
+        function simConnect(name){
+            alert(`演示模式：已模拟接入【${name}】数据`);
+            console.log("已接入数据源：",name);
+        }
+
+        // 4. 模拟数据加载进度
+        function startAnalyze(){
+            const bar = document.getElementById('progressBar');
+            bar.style.width = '100%';
+            setTimeout(()=>{
+                alert("数据解析完成，已提取你的行为与情感记忆");
+            },1600)
+        }
+
+        // 5. 人格选项选中逻辑
+        let userAnswer = {q1:'',q2:'',q3:''};
+        document.querySelectorAll('.option').forEach(btn=>{
+            btn.addEventListener('click',function(){
+                const q = this.dataset.q;
+                const val = this.dataset.val;
+                // 清空同题选中
+                document.querySelectorAll(`.option[data-q="${q}"]`).forEach(item=>item.classList.remove('active'));
+                this.classList.add('active');
+                userAnswer[`q${q}`] = val;
+                console.log("用户答题：",userAnswer);
+            })
+        })
+
+        // 6. 生成人格标签 + AI对话回复
+        function genPersonTag(){
+            const tagBox = document.getElementById('tagBox');
+            let tags = [];
+            let replyText = "";
+
+            // 简单人格判定
+            if(userAnswer.q1==='C') tags.push('幽默');
+            if(userAnswer.q1==='A') tags.push('果敢');
+            if(userAnswer.q1==='B') tags.push('温和');
+
+            if(userAnswer.q2==='A') tags.push('独处型');
+            if(userAnswer.q2==='B') tags.push('外向');
+            if(userAnswer.q2==='C') tags.push('重情谊');
+
+            if(userAnswer.q3==='A') tags.push('进取');
+            if(userAnswer.q3==='B') tags.push('善良');
+            if(userAnswer.q3==='C') tags.push('乐观');
+
+            tagBox.innerHTML = tags.map(t=>`<span class="person-tag">${t}</span>`).join('');
+
+            // 生成对应AI回答
+            if(userAnswer.q1==='C'&&userAnswer.q3==='B'){
+                replyText = "以你的性格，你更适合偏向温暖治愈、擅长沟通共情的职业，不必追逐世俗功利，遵从内心善意选择就好。";
+            }else if(userAnswer.q1==='A'&&userAnswer.q3==='A'){
+                replyText = "你行事果断且看重自我成就，适合挑战性强、能实现个人价值与事业突破的领域，大胆奔赴目标即可。";
+            }else{
+                replyText = "你性格内敛通透，偏爱舒适自在的生活节奏，选择能兼顾热爱与安稳的方向，便是最适合你的道路。";
+            }
+            setTimeout(()=>{
+                document.getElementById('aiReply').innerText = replyText;
+            },800)
+        }
+    </script>
+</body>
+</html>
